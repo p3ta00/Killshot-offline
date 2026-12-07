@@ -1,43 +1,62 @@
-# Killshot Offline
+# Killshot Offline — NXC version
 
-A completely separate offline distribution of Killshot for **amd64 Kali**.
+This repository is the standalone, disconnected distribution of the **NXC-compatible Killshot**. It is separate from the online generator-only [`p3ta00/killshot`](https://github.com/p3ta00/killshot) repository.
 
-This repository does not modify or replace the online [p3ta00/killshot](https://github.com/p3ta00/killshot) project. The complete offline package is distributed as a release archive because GitHub push protection correctly blocks some embedded credential-pattern test strings inside third-party enumeration binaries such as winPEAS.
+## What is in this Git repository
 
-## Requirements
+- `nxc-src/` — browsable NXC-compatible Killshot source, modules, tests, and Wiki
+- `offline-install.sh` — the installer embedded as `install.sh` in the release archive
+- Git history dedicated only to the offline NXC distribution
 
-- Kali Linux amd64
-- Python 3.13
-- Go 1.24 or newer
-- Root or sudo access
+Large binary tools, Python wheels, Debian packages, `runner.exe`, Garble, and vendored Go modules are supplied in the release archive so one transfer is sufficient and GitHub source archives are not mistaken for the complete package.
 
-## Download
+## Download the complete offline package
 
-Download `killshot-offline-amd64.tar.gz` from this repository's latest release. Do not use GitHub's automatic **Source code** ZIP or tarball; those are only repository metadata.
+Use the asset named:
 
-## Install without internet
+```text
+killshot-nxc-offline-amd64.tar.gz
+```
 
-Transfer the one release archive to Kali, then run:
+Do **not** use GitHub's automatically generated “Source code” archives for an offline installation.
+
+## Verify
 
 ```bash
-tar -xzf killshot-offline-amd64.tar.gz
+sha256sum -c killshot-nxc-offline-amd64.tar.gz.sha256
+```
+
+## Install without network access
+
+```bash
+tar -xzf killshot-nxc-offline-amd64.tar.gz
 cd killshot-offline-amd64
 sudo ./install.sh
 ```
 
-Use only the `install.sh` at the front of the extracted folder. Do not run `repo/install.sh`.
+The root installer verifies the internal manifest, installs only local dependencies, installs the NXC source under `/opt/killshot`, creates `/usr/local/bin/killshot`, checks the NXC module interface, and runs focused automated tests.
 
-The installer verifies every bundled file against its internal `MANIFEST.sha256` before installation. It then installs only local packages and performs Killshot's full component check.
+## Expected NXC interface
 
-Expected final result:
-
-```text
-[+] All components present. Toolkit is ready for offline use.
-Killshot offline install complete. Run: killshot help
+```bash
+killshot -M godpotato help
 ```
 
-## Verified bundle
+The help includes:
 
-- SHA-256: `42c0927df2338f55a8f47efb20fe937f568ec6e64b8903c5da89a191e08212e0`
-- Tested on a Kali VMware guest with new outbound network connections blocked
-- Contains the complete 26-file tool catalog, including Windows enumeration tools, Ligolo agent, Chisel, Potato binaries, Garble, Donut for CPython 3.13, vendored Go dependencies, MinGW-w64, and NASM
+```text
+killshot <ssh|winrm|smb> <target> -u USER -p PASS -M godpotato ...
+```
+
+## Validation
+
+The exact release archive was installed in the VMware Kali VM while outbound traffic was blocked with nftables. Validation confirmed:
+
+- outbound HTTP failed during installation;
+- the internal SHA-256 manifest passed;
+- all Python dependencies installed from bundled wheels;
+- the current Go vendor tree and Windows runner were present;
+- NXC CLI/module/Wiki tests passed;
+- GodPotato exposed the NXC-compatible syntax.
+
+The online Killshot repository does not contain this NXC offline distribution.
