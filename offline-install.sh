@@ -29,8 +29,8 @@ printf '[3/6] Installing Python dependencies without network access...\n'
 rm -rf /opt/killshot
 mkdir -p /opt/killshot
 cp -a "$ROOT/repo"/. /opt/killshot/
-"$PYTHON" -m venv --system-site-packages /opt/killshot/.venv
-/opt/killshot/.venv/bin/pip install --ignore-installed --no-index --find-links "$ROOT/wheels" --find-links "$ROOT/wheels-nxc" -r /opt/killshot/requirements-ops.txt donut-shellcode pytest
+"$PYTHON" -m venv /opt/killshot/.venv
+/opt/killshot/.venv/bin/pip install --no-index --find-links "$ROOT/wheels" --find-links "$ROOT/wheels-nxc" -r /opt/killshot/requirements-ops.txt donut-shellcode pytest
 printf '[4/6] Installing local build helpers...\n'
 install -m 0755 "$ROOT/bin/garble" /usr/bin/garble
 cat >/usr/local/bin/killshot <<'EOF'
